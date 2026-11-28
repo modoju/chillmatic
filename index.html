@@ -300,6 +300,7 @@ dialog::backdrop{background:rgba(4,8,20,.55)}
 "use strict";
 /* ---------- config ---------- */
 const HOME = {name:"Ridgefield", region:"CT", lat:41.2815, lon:-73.4982};
+const BUILD = "27 Nov, 10:20 PM";   // bump on every change, it shows at the bottom of the Forecast tab
 const OM = "https://api.open-meteo.com/v1/forecast";
 const GEO = "https://geocoding-api.open-meteo.com/v1/search";
 const NWS = "https://api.weather.gov";
@@ -643,7 +644,7 @@ function renderForecast(){
     st("Sun", clock(d.sunrise[0]), "to " + clock(d.sunset[0])) + '</div></section>';
 
   const src = '<p class="brand"><b>Lovely Day</b></p><p class="src">Forecast from <a href="https://open-meteo.com/">Open-Meteo</a> best match, which is NOAA HRRR and GFS in the US. Alerts and forecaster discussion from the <a href="https://www.weather.gov/">National Weather Service</a>. ' +
-    'Grid point ' + wx.latitude.toFixed(2) + ', ' + wx.longitude.toFixed(2) + (wx.elevation != null ? ', ' + Math.round(wx.elevation * 3.281) + ' ft' : '') + '.</p>';
+    'Grid point ' + wx.latitude.toFixed(2) + ', ' + wx.longitude.toFixed(2) + (wx.elevation != null ? ', ' + Math.round(wx.elevation * 3.281) + ' ft' : '') + '. Build ' + BUILD + '.</p>';
 
   el.innerHTML = hero + '<div class="sheet">' + alerts + hourly + five + agree + details + src + '</div>';
   wire();
@@ -1134,7 +1135,12 @@ addEventListener("load", () => {
   const saved = store.get("place", null);
   if(saved){ if(saved.here) store.set("here", store.get("here", saved)); load(saved); if(saved.here) locate(false); }
   else { load(HOME); locate(false); }
-  if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+    /* when an updated service worker takes over, reload once so the new build shows without a second open */
+    const had = !!navigator.serviceWorker.controller; let once = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if(had && !once){ once = true; location.reload(); } });
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
 });
 </script>
 </body>
