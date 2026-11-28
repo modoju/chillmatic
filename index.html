@@ -554,8 +554,8 @@ function setSky(wx){
   const meta = document.querySelector('meta[name="theme-color"]'); if(meta && a) meta.content = a;
 }
 function heroHTML(){
-  const p = S.place, busy = S.loading ? " busy" : "";
-  return '<div class="bar"><button class="place" id="openPlaces" aria-label="Change place"><span>' + esc(p.name + (p.region ? ", " + p.region : "")) + '</span>' +
+  const p = S.place, busy = S.loading || S.locating ? " busy" : "";
+  return '<div class="bar"><button class="place" id="openPlaces" aria-label="Change place"><span>' + (S.locating ? "Finding you" : esc(p.name + (p.region ? ", " + p.region : ""))) + '</span>' +
     '<svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' +
     '<button class="refresh' + busy + '" id="refresh" aria-label="Refresh forecast"><span>' + (S.at ? "Updated " + clock(S.at) : "") + '</span>' +
     '<svg class="ic" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg></button></div>';
@@ -1067,42 +1067,55 @@ function choose(p){
   const saved = store.get("places", [HOME]).filter(s => !(Math.abs(s.lat - p.lat) < 0.01 && Math.abs(s.lon - p.lon) < 0.01));
   saved.unshift(p); store.set("places", saved.slice(0, 6)); store.set("place", p); load(p);
 }
-function locate(fromDialog){
-  if(!navigator.geolocation){ if(fromDialog) placeRows(null, "This browser can’t share a location."); return; }
-  if(fromDialog) placeRows(null, "Finding you.");
+/* two points within about 2 km count as the same place, so GPS jitter never triggers a reload */
+const near = (a, b) => !!a && !!b && Math.hypot((a.lat - b.lat) * 111, (a.lon - b.lon) * 111 * Math.cos(a.lat * Math.PI / 180)) < 2;
+function locate(fromUser){
+  if(!navigator.geolocation){ if(fromUser) placeRows(null, "This browser can’t share a location."); return; }
+  const last = store.get("here", null);
+  if(fromUser){
+    $("#places").close();
+    /* show the last known spot at once, then correct it if the fresh fix has moved */
+    if(last && !(S.place && S.place.here && near(S.place, last))){ store.set("place", last); load(last); }
+    S.locating = true; renderForecast();
+  }
   navigator.geolocation.getCurrentPosition(pos => {
-    if(fromDialog) $("#places").close();
+    S.locating = false;
     const p = {name:"My location", region:"", lat:pos.coords.latitude, lon:pos.coords.longitude, here:true};
-    store.set("place", p); load(p);
-  }, () => { if(fromDialog) placeRows(null, "Location is blocked for this site. Search for a place instead."); }, {maximumAge:300000, timeout:10000});
+    if(S.place && S.place.here && near(S.place, p)){ store.set("here", S.place); renderForecast(); return; }
+    if(near(last, p)){ p.name = last.name; p.region = last.region; }
+    store.set("place", p); store.set("here", p); load(p);
+  }, () => {
+    S.locating = false; renderForecast();
+    if(fromUser){ openPlaces(); placeRows(null, "Location is blocked for this site. Search for a place instead."); }
+  }, {maximumAge:600000, timeout:8000, enableHighAccuracy:false});
 }
 
-/* ---------- load ---------- */
 async function load(p){
   const seq = (load.n = (load.n || 0) + 1);
   const same = S.place && S.place.lat === p.lat && S.place.lon === p.lon;
   S.place = p; S.loading = true; S.err = null;
   if(!same){ S.day = null; S.wx = null; S.models = null; S.alerts = []; S.nws = null; S.afd = null; S.afdErr = null; }
   renderForecast(); renderRegional();
+  /* everything goes out at once: the place name and alerts do not wait for the forecast */
+  fetchModels(p).then(m => { if(seq === load.n){ S.models = m; renderForecast(); } });
+  fetchAlerts(p).then(a => { if(seq === load.n){ S.alerts = a; renderForecast(); renderRegional(); } }).catch(() => {});
+  fetchNWS(p).then(n => {
+    if(seq !== load.n) return; S.nws = n;
+    if(p.here && n.city){ S.place = Object.assign({}, S.place, {name:n.city, region:n.state}); store.set("place", S.place); store.set("here", S.place); renderForecast(); }
+    renderRegional();
+    if(n.office) fetchAFD(n.office).then(a => { if(seq === load.n){ S.afd = a; renderRegional(); } }).catch(e => { S.afdErr = e.message; renderRegional(); });
+  }).catch(() => { if(seq === load.n){ S.nws = {}; renderRegional(); } });
   try{
     const wx = await fetchForecast(p); if(seq !== load.n) return;
-    S.wx = wx; S.at = nowS(); S.loading = false; store.set("last", {p, wx, at:S.at});
+    S.wx = wx; S.at = nowS(); S.loading = false; store.set("last", {p:S.place, wx, at:S.at});
     renderForecast(); renderRegional(); initRadar();
   }catch(e){
     if(seq !== load.n) return;
     S.loading = false; S.err = e.message || "Network error";
     const last = store.get("last", null);
     if(last && last.p.lat === p.lat && last.p.lon === p.lon){ S.wx = last.wx; S.at = last.at; }
-    renderForecast(); return;
+    renderForecast();
   }
-  fetchModels(p).then(m => { if(seq === load.n){ S.models = m; renderForecast(); } });
-  fetchAlerts(p).then(a => { if(seq === load.n){ S.alerts = a; renderForecast(); renderRegional(); } }).catch(() => {});
-  fetchNWS(p).then(n => {
-    if(seq !== load.n) return; S.nws = n;
-    if(p.here && n.city){ S.place = Object.assign({}, p, {name:n.city, region:n.state}); store.set("place", S.place); renderForecast(); }
-    renderRegional();
-    if(n.office) fetchAFD(n.office).then(a => { if(seq === load.n){ S.afd = a; renderRegional(); } }).catch(e => { S.afdErr = e.message; renderRegional(); });
-  }).catch(() => { if(seq === load.n){ S.nws = {}; renderRegional(); } });
 }
 
 /* ---------- tabs and start ---------- */
@@ -1118,7 +1131,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden && S.p
 addEventListener("load", () => {
   go("forecast");
   const saved = store.get("place", null);
-  if(saved){ load(saved); if(saved.here) locate(false); }
+  if(saved){ if(saved.here) store.set("here", store.get("here", saved)); load(saved); if(saved.here) locate(false); }
   else { load(HOME); locate(false); }
   if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 });
