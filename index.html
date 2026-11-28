@@ -154,24 +154,40 @@ svg.ic .wet{stroke:var(--rain)} svg.ic .sun{stroke:var(--warm)} svg.ic .flake{st
 
 /* radar */
 .pane-radar{position:relative}
-.radar-wrap{position:relative;height:calc(100dvh - var(--tabs-h) - var(--safe-b));background:#0b1020}
-#map{position:absolute;inset:0;background:#0b1020}
+.radar-wrap{position:relative;height:calc(100dvh - var(--tabs-h) - var(--safe-b));background:#101930}
+#map{position:absolute;inset:0;background:#101930}
 .rbar{position:absolute;left:12px;right:12px;bottom:14px;z-index:500;background:color-mix(in srgb,var(--raised) 94%,transparent);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:12px}
 .rbar button{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
 .rbar button svg{width:18px;height:18px;fill:currentColor;stroke:none}
-.rbar input{flex:1;accent-color:var(--rain);min-width:0}
-.rbar output{font-size:13px;font-weight:600;min-width:8.5ch;text-align:right}
+.rbar{--now:100%;align-items:flex-start}
+.seek{position:relative;flex:1;min-width:0;height:44px}
+.seek .trk{position:absolute;left:0;right:0;top:18px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--rain) 0 var(--now),transparent var(--now)),repeating-linear-gradient(90deg,color-mix(in srgb,var(--rain) 65%,transparent) 0 5px,transparent 5px 9px)}
+.seek input{position:absolute;left:0;top:8px;width:100%;height:24px;margin:0;background:transparent;-webkit-appearance:none;appearance:none}
+.seek input::-webkit-slider-runnable-track{height:24px;background:transparent}
+.seek input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:1px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--rain) 45%,transparent)}
+.seek input::-moz-range-track{height:24px;background:transparent}
+.seek input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--rain) 45%,transparent)}
+.seek .lab{position:absolute;top:30px;font-size:12px;color:var(--muted);white-space:nowrap;line-height:1.2}
+#rfirst{left:0}
+#rnow{left:var(--now);transform:translateX(-50%);color:var(--ink);font-weight:600}
+#rnow.end{left:auto;right:0;transform:none}
+.rbar output{display:grid;font-size:14px;min-width:8.5ch;text-align:right;line-height:1.25;padding-top:4px}
+.rbar output b{font-weight:600}.rbar output small{font-size:12px;color:var(--muted)}
 .rtop{position:absolute;top:calc(12px + var(--safe-t));left:12px;right:12px;z-index:500;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
 .rtop > *{pointer-events:auto;background:color-mix(in srgb,var(--raised) 94%,transparent);border:1px solid var(--line);border-radius:12px}
 .rread{padding:9px 12px;font-size:14px;font-weight:600}
-.rleg{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:400;color:var(--muted);margin-top:5px}
-.rleg i{width:84px;height:6px;border-radius:3px;background:linear-gradient(90deg,#2FA84F,#E6D43A,#F08A2C,#D93A3F)}
+.rleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;font-weight:400;color:var(--muted);margin-top:6px}
+.rleg span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.rleg i{width:11px;height:11px;border-radius:3px}
+.rleg .l1{background:rgba(47,140,255,.5)} .rleg .l2{background:#145ADC} .rleg .l3{background:#F59E0B} .rleg .l4{background:#D93A3F}
+[data-mode="night"] .rleg .l1{background:rgba(110,170,255,.55)} [data-mode="night"] .rleg .l2{background:#3D8BFF} [data-mode="night"] .rleg .l3{background:#FFB84D} [data-mode="night"] .rleg .l4{background:#FF5A5F}
+[data-radar="raw"] .rleg .l1{background:#7C8FD6} [data-radar="raw"] .rleg .l2{background:#1FA84A} [data-radar="raw"] .rleg .l3{background:#F5C542} [data-radar="raw"] .rleg .l4{background:#E5484D}
 #rhome{width:44px;height:44px;display:grid;place-items:center;flex:none}
 #rhome svg{width:20px;height:20px}
 .rbar{flex-wrap:wrap}
 .rlab{flex-basis:100%;display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding-left:52px;margin-top:-4px}
 .maplibregl-map{font:inherit}
-.rcredit{flex-basis:100%;font-size:10.5px;color:var(--muted);padding-left:52px}
+.rcredit{flex-basis:100%;font-size:10.5px;color:var(--muted);padding-left:52px;margin-top:-4px}
 .rcredit a{text-underline-offset:2px}
 .pin{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--rain);box-shadow:0 0 0 4px rgba(47,140,255,.28)}
 
@@ -206,6 +222,7 @@ textarea{width:100%;min-height:110px;margin-top:12px;border:1px solid var(--line
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:900;height:calc(var(--tabs-h) + var(--safe-b));padding-bottom:var(--safe-b);display:grid;grid-template-columns:repeat(3,1fr);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
 .tabs button{display:grid;place-items:center;align-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--muted)}
 .tabs button[aria-current="true"]{color:var(--ink)}
+.tabs button:focus-visible{outline-offset:-6px}
 .tabs svg{width:22px;height:22px}
 
 /* place dialog */
@@ -248,14 +265,14 @@ dialog::backdrop{background:rgba(4,8,20,.55)}
     <section class="pane pane-radar" aria-label="Radar">
       <div class="radar-wrap">
         <div id="map"></div>
-        <div class="rtop"><div class="rread"><span id="rread">Radar</span><div class="rleg">Light<i></i>Heavy</div></div>
+        <div class="rtop"><div class="rread"><span id="rread">Radar</span><div class="rleg"><span><i class="l1"></i>Light</span><span><i class="l2"></i>Moderate</span><span><i class="l3"></i>Heavy</span><span><i class="l4"></i>Severe</span></div></div>
           <button id="rhome" aria-label="Center on this place"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></button></div>
         <div class="rbar">
           <button id="rplay" aria-label="Play radar loop"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
-          <input id="rseek" type="range" min="0" max="11" value="11" step="1" aria-label="Radar time">
-          <output id="rtime">Latest</output>
-          <div class="rlab"><span id="rfirst">55 min ago</span><span>Now</span></div>
-          <div class="rcredit">Map <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>, data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Radar <span id="rcred">Iowa Environmental Mesonet</span>.</div>
+          <div class="seek"><span class="trk"></span><input id="rseek" type="range" min="0" max="11" value="11" step="1" aria-label="Radar time"><span class="lab" id="rfirst"></span><span class="lab" id="rnow">Now</span></div>
+          <output id="rtime"><b>Latest</b><small>Radar</small></output>
+          
+          <div class="rcredit">Map <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> data. Radar <span id="rcred">NOAA via IEM</span>.</div>
         </div>
       </div>
     </section>
@@ -815,24 +832,126 @@ function renderRegional(){
 const R = {map:null, ids:[], frames:[], i:0, timer:null, key:null, pin:null, ready:false};
 const inCONUS = p => p.lat >= 24 && p.lat <= 50 && p.lon >= -125.5 && p.lon <= -66;
 function probe(url){ return new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = url; }); }
-async function radarFrames(p){
-  if(inCONUS(p)){
-    const base = "https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/";
-    const ok = await probe(base + "nexrad-n0q-m05m/4/4/6.png"), stem = ok ? "nexrad-n0q" : "nexrad-n0q-900913";
-    return {label:"Iowa Environmental Mesonet", maxNative:10, frames:[55,50,45,40,35,30,25,20,15,10,5,0].map(m =>
-      ({text: m ? m + " min ago" : "Latest", url: base + stem + (m ? "-m" + String(m).padStart(2,"0") + "m" : "") + "/{z}/{x}/{y}.png"}))};
-  }
-  const j = await getJSON("https://api.rainviewer.com/public/weather-maps.json"), past = (j.radar && j.radar.past) || [];
-  return {label:"RainViewer", maxNative:7, frames:past.map((f, i) =>
-    ({text: i === past.length - 1 ? "Latest" : Math.max(0, Math.round((nowS() - f.time) / 60)) + " min ago", url: j.host + f.path + "/256/{z}/{x}/{y}/2/1_1.png"}))};
+const pad = (n, w) => String(n).padStart(w || 2, "0");
+const stamp = t => { const d = new Date(t * 1000); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + pad(d.getUTCHours()) + pad(d.getUTCMinutes()); };
+const IEM = "https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/", TILE = "/{z}/{x}/{y}.png", PROBE = "/4/4/6.png";
+/* HRRR run to use: ask IEM which run is up, fall back to the usual 1 h 50 min lag */
+async function hrrrInit(now){
+  const guess = Math.floor((now - 6600) / 3600) * 3600;
+  try{
+    const txt = JSON.stringify(await getJSON("https://mesonet.agron.iastate.edu/data/gis/images/4326/hrrr/refd_1080.json"));
+    const m = txt.match(/"model_init_utc"\s*:\s*"(\d{4})-?(\d{2})-?(\d{2})[T ]?(\d{2}):?(\d{2})/);
+    if(m){ const t = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) / 1000; if(t <= now && now - t < 6 * 3600) return [t, guess - 3600]; }
+  }catch(e){}
+  return [guess, guess - 3600];
 }
+async function radarFrames(p){
+  const now = nowS();
+  if(!inCONUS(p)){
+    const j = await getJSON("https://api.rainviewer.com/public/weather-maps.json"), past = (j.radar && j.radar.past) || [];
+    const frames = past.map(f => ({t:f.time, kind:"obs", max:7, url:j.host + f.path + "/256/{z}/{x}/{y}/2/1_1.png"}));
+    return {label:"RainViewer", frames, nowIndex:frames.length - 1};
+  }
+  /* observed: MRMS quality controlled reflectivity, a frame every 6 min for the last 54. Raw NEXRAD is the fallback. */
+  const last = Math.floor((now - 480) / 120) * 120; let frames = [], label = "NOAA MRMS";
+  if(await probe(IEM + "mrms::lcref-" + stamp(last) + PROBE)){
+    for(let k = 9; k >= 0; k--) frames.push({t:last - k * 360, kind:"obs", max:10, url:IEM + "mrms::lcref-" + stamp(last - k * 360) + TILE});
+  } else {
+    const stem = (await probe(IEM + "nexrad-n0q-m05m" + PROBE)) ? "nexrad-n0q" : "nexrad-n0q-900913", base5 = Math.floor(now / 300) * 300;
+    frames = [55,50,45,40,35,30,25,20,15,10,5,0].map(m => ({t:base5 - m * 60, kind:"obs", max:10, url:IEM + stem + (m ? "-m" + pad(m) + "m" : "") + TILE}));
+    label = "NEXRAD";
+  }
+  const nowIndex = frames.length - 1;
+  /* forecast: HRRR simulated reflectivity every 15 min out to about 90 min. A model, not a radar. */
+  const first = Math.ceil((now + 300) / 900) * 900;
+  for(const init of await hrrrInit(now)){
+    const f0 = (first - init) / 60;
+    if(f0 < 0 || f0 > 1080 || !(await probe(IEM + "hrrr::REFD-F" + pad(f0, 4) + "-" + stamp(init) + PROBE))) continue;
+    for(let k = 0; k < 6; k++){
+      const t = first + k * 900, fm = (t - init) / 60;
+      if(fm <= 1080) frames.push({t, kind:"model", max:8, url:IEM + "hrrr::REFD-F" + pad(fm, 4) + "-" + stamp(init) + TILE});
+    }
+    label += " and HRRR"; break;
+  }
+  return {label:label + " via IEM", frames, nowIndex};
+}
+/* radar colors: remap the standard reflectivity ramp to the app palette and drop the noise */
+const RAMP = {night:[[110,170,255,105],[90,169,255,175],[61,139,255,242],[255,184,77,250],[255,90,95,255]],
+              day:[[47,140,255,95],[47,140,255,160],[20,90,220,236],[245,158,11,245],[217,58,63,255]]};
+function classify(r, g, b){   /* 0 mist, 1 light, 2 moderate, 3 heavy, 4 severe, -1 not weather */
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 510;
+  if(d < 28) return l > 0.93 ? 4 : -1;                       /* greys are noise, white is the top of the scale */
+  const s = d / (255 - Math.abs(mx + mn - 255));
+  let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360;
+  if(h >= 170 && h < 265) return 0;                           /* cyan, blue, lavender: under about 20 dBZ */
+  if(h >= 265 && h < 345) return s > 0.4 ? 4 : 0;             /* magenta and purple sit at the top */
+  if(h >= 70 && h < 170) return l >= 0.34 ? 1 : 2;            /* bright green, then dark green */
+  if(s < 0.6) return -1;                                      /* tan and beige: clear air returns */
+  return h >= 20 && h < 70 ? 3 : 4;                           /* yellow and orange, then red */
+}
+function setupRecolor(){
+  if(setupRecolor.done) return; setupRecolor.done = true;
+  maplibregl.addProtocol("wx", async (params, abort) => ({data:await recolorTile("https://" + params.url.slice(5), abort.signal)}));
+}
+async function recolorTile(url, signal){
+    const res = await fetch(url, {signal});
+    if(!res.ok) throw new Error("tile " + res.status);
+    const bmp = await createImageBitmap(await res.blob());
+    const cv = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(256, 256) : Object.assign(document.createElement("canvas"), {width:256, height:256});
+    const cx = cv.getContext("2d", {willReadFrequently:true}); cx.imageSmoothingEnabled = false; cx.drawImage(bmp, 0, 0, 256, 256);
+    const im = cx.getImageData(0, 0, 256, 256), px = im.data, ramp = RAMP[root.dataset.mode === "day" ? "day" : "night"], memo = new Map();
+    for(let i = 0; i < px.length; i += 4){
+      if(px[i+3] < 16){ px[i+3] = 0; continue; }
+      const key = px[i] << 16 | px[i+1] << 8 | px[i+2]; let k = memo.get(key);
+      if(k === undefined){ k = classify(px[i], px[i+1], px[i+2]); memo.set(key, k); }
+      if(k < 0){ px[i+3] = 0; continue; }
+      const c = ramp[k]; px[i] = c[0]; px[i+1] = c[1]; px[i+2] = c[2]; px[i+3] = c[3];
+    }
+    cx.putImageData(im, 0, 0);
+    const blob = cv.convertToBlob ? await cv.convertToBlob({type:"image/png"}) : await new Promise(r => cv.toBlob(r, "image/png"));
+    return blob.arrayBuffer();
+}
+/* our own quiet map style on OpenFreeMap data: land, water, state lines, main roads, place names */
+const MAPC = {night:{land:"#101930", water:"#080E20", road:"rgba(233,238,249,0.10)", line:"rgba(233,238,249,0.32)", ink:"#E9EEF9", muted:"#8D99B4"},
+              day:{land:"#EEF2F8", water:"#C9DBF1", road:"rgba(13,21,38,0.12)", line:"rgba(13,21,38,0.32)", ink:"#0D1526", muted:"#5B6678"}};
+async function mapStyle(){
+  const day = root.dataset.mode === "day", url = "https://tiles.openfreemap.org/styles/" + (day ? "positron" : "dark");
+  try{
+    const st = await getJSON(url), src = Object.keys(st.sources || {}).find(k => st.sources[k].type === "vector");
+    if(!src || !st.glyphs) return url;
+    const fonts = [].concat(...(st.layers || []).map(l => l.layout && Array.isArray(l.layout["text-font"]) ? l.layout["text-font"] : [])).filter(f => typeof f === "string" && / /.test(f));
+    const reg = fonts.find(f => /regular/i.test(f)) || fonts[0] || "Noto Sans Regular", bold = fonts.find(f => /bold/i.test(f)) || reg;
+    const C = MAPC[day ? "day" : "night"], name = ["coalesce", ["get", "name_en"], ["get", "name:latin"], ["get", "name"]];
+    const label = (id, filter, font, size, color, extra) => Object.assign({id, type:"symbol", source:src, "source-layer":"place", filter,
+      layout:{"text-field":name, "text-font":[font], "text-size":size, "text-max-width":8, "symbol-sort-key":["coalesce", ["get", "rank"], 20], "text-padding":4},
+      paint:{"text-color":color, "text-halo-color":C.land, "text-halo-width":1.6, "text-halo-blur":0.4}}, extra || {});
+    return {version:8, glyphs:st.glyphs, sources:{[src]:st.sources[src]}, layers:[
+      {id:"land", type:"background", paint:{"background-color":C.land}},
+      {id:"water", type:"fill", source:src, "source-layer":"water", paint:{"fill-color":C.water}},
+      {id:"rivers", type:"line", source:src, "source-layer":"waterway", minzoom:8, paint:{"line-color":C.water, "line-width":1.2}},
+      {id:"roads", type:"line", source:src, "source-layer":"transportation", minzoom:6, filter:["match", ["get", "class"], ["motorway", "trunk"], true, false],
+        paint:{"line-color":C.road, "line-width":["interpolate", ["linear"], ["zoom"], 6, 0.5, 11, 1.8]}},
+      {id:"state-lines", type:"line", source:src, "source-layer":"boundary", filter:["all", ["==", ["get", "admin_level"], 4], ["!=", ["get", "maritime"], 1]],
+        paint:{"line-color":C.line, "line-width":1, "line-dasharray":[3, 2]}},
+      {id:"country-lines", type:"line", source:src, "source-layer":"boundary", filter:["all", ["==", ["get", "admin_level"], 2], ["!=", ["get", "maritime"], 1]],
+        paint:{"line-color":C.line, "line-width":1.5}},
+      label("states", ["==", ["get", "class"], "state"], reg, 12.5, C.muted, {maxzoom:7.2, layout:{"text-field":name, "text-font":[reg], "text-size":12.5, "text-letter-spacing":0.06, "text-max-width":8}}),
+      label("villages", ["==", ["get", "class"], "village"], reg, 12, C.muted, {minzoom:9.5}),
+      label("towns", ["==", ["get", "class"], "town"], reg, ["interpolate", ["linear"], ["zoom"], 7, 12, 11, 14.5], C.ink, {minzoom:7}),
+      label("cities", ["==", ["get", "class"], "city"], bold, ["interpolate", ["linear"], ["zoom"], 4, 12, 7, 14.5, 11, 18], C.ink)
+    ]};
+  }catch(e){ return url; }
+}
+
 /* base map: OpenFreeMap vector tiles, no key. Radar sits under the place labels. */
 async function initRadar(){
   const p = S.place; if(!p || !window.maplibregl) return;
   if($(".pane-radar").offsetParent === null) return;
   if(!R.map){
-    R.map = new maplibregl.Map({container:"map", style:"https://tiles.openfreemap.org/styles/" + (root.dataset.mode === "day" ? "positron" : "dark"),
-      center:[p.lon, p.lat], zoom:7, minZoom:3, maxZoom:11, attributionControl:false, dragRotate:false, pitchWithRotate:false});
+    if(R.making) return; R.making = true;
+    setupRecolor();
+    R.map = new maplibregl.Map({container:"map", style:await mapStyle(),
+      center:[p.lon, p.lat], zoom:7.4, minZoom:3, maxZoom:11, attributionControl:false, dragRotate:false, pitchWithRotate:false});
     R.map.touchZoomRotate.disableRotation();
     R.map.on("load", () => { R.ready = true; initRadar(); });
     R.map.on("error", e => { if(!R.ready && e && e.error) $("#rread").textContent = "The map is unavailable right now"; });
@@ -842,7 +961,7 @@ async function initRadar(){
   if(!R.ready) return;
   const key = p.lat.toFixed(2) + "," + p.lon.toFixed(2);
   if(R.key === key) return;
-  R.key = key; R.map.jumpTo({center:[p.lon, p.lat], zoom:7});
+  R.key = key; R.map.jumpTo({center:[p.lon, p.lat], zoom:7.4});
   if(R.pin) R.pin.remove();
   const el = document.createElement("div"); el.className = "pin";
   R.pin = new maplibregl.Marker({element:el}).setLngLat([p.lon, p.lat]).addTo(R.map);
@@ -851,21 +970,31 @@ async function initRadar(){
   try{
     const set = await radarFrames(p); if(R.key !== key) return;
     R.frames = set.frames; $("#rcred").textContent = set.label;
+    /* recolor only when the tiles can be read by script, otherwise show the feed's own colors */
+    const t0 = set.frames[set.nowIndex], iem = t0 && t0.url.indexOf(IEM) === 0;
+    R.recolor = iem ? await fetch(t0.url.replace(TILE, PROBE)).then(r => r.ok).catch(() => false) : false;
+    if(R.key !== key) return;
+    root.dataset.radar = R.recolor ? "app" : "raw";
     const before = (R.map.getStyle().layers.find(l => l.type === "symbol") || {}).id, stamp = Date.now();
     set.frames.forEach((f, n) => {
       const id = "radar-" + stamp + "-" + n;
-      R.map.addSource(id, {type:"raster", tiles:[f.url], tileSize:256, maxzoom:set.maxNative});
+      R.map.addSource(id, {type:"raster", tiles:[R.recolor ? "wx://" + f.url.slice(8) : f.url], tileSize:256, maxzoom:f.max || 10});
       R.map.addLayer({id, type:"raster", source:id, paint:{"raster-opacity":0, "raster-opacity-transition":{duration:0}, "raster-fade-duration":0}}, before);
       R.ids.push(id);
     });
-    $("#rfirst").textContent = set.frames.length ? set.frames[0].text : "";
-    $("#rseek").max = Math.max(0, set.frames.length - 1); showFrame(set.frames.length - 1);
+    const n = set.frames.length, ni = set.nowIndex;
+    $(".rbar").style.setProperty("--now", (n > 1 ? ni / (n - 1) * 100 : 100) + "%");
+    $("#rfirst").textContent = n ? clock(set.frames[0].t) : "";
+    $("#rnow").className = "lab" + (ni < n - 1 ? "" : " end");
+    $("#rseek").max = Math.max(0, n - 1); R.now = ni; showFrame(ni);
   }catch(e){ $("#rread").textContent = "Radar is unavailable right now"; }
 }
 function showFrame(i){
   if(!R.ids.length) return;
-  R.i = i; R.ids.forEach((id, n) => R.map.setPaintProperty(id, "raster-opacity", n === i ? 0.8 : 0));
-  $("#rseek").value = i; $("#rtime").textContent = R.frames[i].text;
+  const f = R.frames[i];
+  R.i = i; R.ids.forEach((id, n) => R.map.setPaintProperty(id, "raster-opacity", n === i ? (R.frames[n].kind === "model" ? 0.72 : 1) * (R.recolor ? 1 : 0.8) : 0));
+  $("#rseek").value = i;
+  $("#rtime").innerHTML = "<b>" + clock(f.t) + "</b><small>" + (f.kind === "model" ? "HRRR forecast" : i === R.now ? "Latest radar" : "Radar") + "</small>";
 }
 function stopRadar(){ clearInterval(R.timer); R.timer = null; $("#rplay").innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'; $("#rplay").setAttribute("aria-label", "Play radar loop"); }
 $("#rplay").onclick = () => {
@@ -876,7 +1005,7 @@ $("#rplay").onclick = () => {
   R.timer = setInterval(() => { const last = R.ids.length - 1; if(R.i === last && hold < 3){ hold++; return; } hold = 0; showFrame(R.i === last ? 0 : R.i + 1); }, 450);
 };
 $("#rseek").oninput = e => { stopRadar(); showFrame(+e.target.value); };
-$("#rhome").onclick = () => { if(R.map && S.place) R.map.easeTo({center:[S.place.lon, S.place.lat], zoom:7}); };
+$("#rhome").onclick = () => { if(R.map && S.place) R.map.easeTo({center:[S.place.lon, S.place.lat], zoom:7.4}); };
 
 /* ---------- places ---------- */
 function openPlaces(){ $("#pq").value = ""; placeRows(); $("#places").showModal(); }
