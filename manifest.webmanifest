@@ -1,7 +1,7 @@
 {
-  "name": "Chillmatic",
-  "short_name": "Chillmatic",
-  "description": "Couldn't stand the weather. Raw model data: the next two hours, hour by hour, five days, radar and the regional outlook.",
+  "name": "Lovely Day",
+  "short_name": "Lovely Day",
+  "description": "Raw model weather: the next two hours, hour by hour, five days, radar and the regional outlook.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,6 +1,4 @@
-# Chillmatic
-
-Couldn't stand the weather.
+# Lovely Day
 
 A phone-first weather app built on raw model data. One sentence about the next two hours, the day by hour, five days with model confidence, radar, and a regional outlook.
 

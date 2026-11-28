@@ -1,6 +1,6 @@
-/* Chillmatic service worker: everything from the network first, with the last good copy as the offline fallback */
-const SHELL = "chillmatic-shell-v2";
-const DATA = "chillmatic-data-v2";
+/* Lovely Day service worker: everything from the network first, with the last good copy as the offline fallback */
+const SHELL = "lovelyday-shell-v3";
+const DATA = "lovelyday-data-v3";
 const SHELL_FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 const DATA_HOSTS = ["api.open-meteo.com", "geocoding-api.open-meteo.com", "api.weather.gov", "api.rainviewer.com"];
 const STATIC_HOSTS = ["unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com"];

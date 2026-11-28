@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Publish Chillmatic
+title Publish Lovely Day
 
 where git >nul 2>nul
 if errorlevel 1 (
@@ -20,7 +20,7 @@ git config user.name "modoju"
 git config user.email "272319174+modoju@users.noreply.github.com"
 
 git add -A
-git commit -m "Update Chillmatic" -m "Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>"
+git commit -m "Update Lovely Day" -m "Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>"
 git push -u origin main
 if errorlevel 1 (
   echo.
@@ -31,6 +31,6 @@ if errorlevel 1 (
 git push origin main:gh-pages
 
 echo.
-echo Published. The site is at https://modoju.github.io/chillmatic/
+echo Published.
 echo Changes can take a minute or two to appear.
 pause

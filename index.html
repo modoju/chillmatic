@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Chillmatic</title>
+<title>Lovely Day</title>
 <meta name="theme-color" content="#070D24">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -641,7 +641,7 @@ function renderForecast(){
     st("Visibility", vis == null ? "–" : Math.min(10, vis / 5280 >= 1 ? Math.round(vis / 5280) : +(vis / 5280).toFixed(1)), "mi") +
     st("Sun", clock(d.sunrise[0]), "to " + clock(d.sunset[0])) + '</div></section>';
 
-  const src = '<p class="brand"><b>Chillmatic</b>Couldn’t stand the weather.</p><p class="src">Forecast from <a href="https://open-meteo.com/">Open-Meteo</a> best match, which is NOAA HRRR and GFS in the US. Alerts and forecaster discussion from the <a href="https://www.weather.gov/">National Weather Service</a>. ' +
+  const src = '<p class="brand"><b>Lovely Day</b></p><p class="src">Forecast from <a href="https://open-meteo.com/">Open-Meteo</a> best match, which is NOAA HRRR and GFS in the US. Alerts and forecaster discussion from the <a href="https://www.weather.gov/">National Weather Service</a>. ' +
     'Grid point ' + wx.latitude.toFixed(2) + ', ' + wx.longitude.toFixed(2) + (wx.elevation != null ? ', ' + Math.round(wx.elevation * 3.281) + ' ft' : '') + '.</p>';
 
   el.innerHTML = hero + '<div class="sheet">' + alerts + hourly + five + agree + details + src + '</div>';
@@ -850,8 +850,8 @@ async function radarFrames(p){
   const now = nowS();
   if(!inCONUS(p)){
     const j = await getJSON("https://api.rainviewer.com/public/weather-maps.json"), past = (j.radar && j.radar.past) || [];
-    const frames = past.map(f => ({t:f.time, kind:"obs", max:7, url:j.host + f.path + "/256/{z}/{x}/{y}/2/1_1.png"}));
-    return {label:"RainViewer", frames, nowIndex:frames.length - 1};
+    const frames = past.map(f => ({t:f.time, kind:"obs", max:7, url:j.host + f.path + "/256/{z}/{x}/{y}/2/1_0.png"}));
+    return {label:"RainViewer", frames, nowIndex:frames.length - 1, scheme:"rv"};
   }
   /* observed: MRMS quality controlled reflectivity, a frame every 6 min for the last 54. Raw NEXRAD is the fallback. */
   const last = Math.floor((now - 480) / 120) * 120; let frames = [], label = "NOAA MRMS";
@@ -893,11 +893,27 @@ function classify(r, g, b){   /* 0 trace, 1 light, 2 and 3 moderate, 4 heavy, 5 
   if(h >= 52 && h < 70) return 3;                             /* yellow 35 to 40 */
   return h >= 18 && h < 52 ? 4 : 5;                           /* gold and orange 40 to 50, then red */
 }
+/* RainViewer (outside the US) paints in its own "Universal Blue" scheme: tan under about 10 dBZ, blues that darken to
+   about 30, then yellow, orange, red and pink. Sort it into the same bands so the map reads the same everywhere. */
+function classifyRV(r, g, b){
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 510;
+  if(d < 28) return -1;                                       /* greys: weak echoes and clutter */
+  const s = d / (255 - Math.abs(mx + mn - 255));
+  let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360;
+  if(h >= 170 && h < 265) return l > 0.56 ? 0 : l > 0.30 ? 1 : 2;   /* pale blue, mid blue, dark blue */
+  if(h >= 265 && h < 345) return 6;                           /* pinks at the top */
+  if(h >= 70 && h < 170) return s < 0.4 ? -1 : 2;             /* the blend between dark blue and yellow */
+  if(s < 0.6) return -1;                                      /* tan: under about 10 dBZ */
+  if(h >= 50 && h < 70) return 3;                             /* yellow */
+  return h >= 20 && h < 50 ? 4 : 5;                           /* orange, then red */
+}
 function setupRecolor(){
   if(setupRecolor.done) return; setupRecolor.done = true;
-  maplibregl.addProtocol("wx", async (params, abort) => ({data:await recolorTile("https://" + params.url.slice(5), abort.signal)}));
+  maplibregl.addProtocol("wx", async (params, abort) => ({data:await recolorTile("https://" + params.url.slice(5), abort.signal, classify)}));
+  maplibregl.addProtocol("wxrv", async (params, abort) => ({data:await recolorTile("https://" + params.url.slice(7), abort.signal, classifyRV)}));
 }
-async function recolorTile(url, signal){
+async function recolorTile(url, signal, sort){
+    sort = sort || classify;
     const res = await fetch(url, {signal});
     if(!res.ok) throw new Error("tile " + res.status);
     const bmp = await createImageBitmap(await res.blob());
@@ -907,7 +923,7 @@ async function recolorTile(url, signal){
     for(let i = 0; i < px.length; i += 4){
       if(px[i+3] < 16){ px[i+3] = 0; continue; }
       const key = px[i] << 16 | px[i+1] << 8 | px[i+2]; let k = memo.get(key);
-      if(k === undefined){ k = classify(px[i], px[i+1], px[i+2]); memo.set(key, k); }
+      if(k === undefined){ k = sort(px[i], px[i+1], px[i+2]); memo.set(key, k); }
       if(k < 0){ px[i+3] = 0; continue; }
       const c = ramp[k]; px[i] = c[0]; px[i+1] = c[1]; px[i+2] = c[2]; px[i+3] = c[3];
     }
@@ -975,14 +991,15 @@ async function initRadar(){
     const set = await radarFrames(p); if(R.key !== key) return;
     R.frames = set.frames; $("#rcred").textContent = set.label;
     /* recolor only when the tiles can be read by script, otherwise show the feed's own colors */
-    const t0 = set.frames[set.nowIndex], iem = t0 && t0.url.indexOf(IEM) === 0;
-    R.recolor = iem ? await fetch(t0.url.replace(TILE, PROBE)).then(r => r.ok).catch(() => false) : false;
+    const t0 = set.frames[set.nowIndex], rv = set.scheme === "rv";
+    R.recolor = t0 ? await fetch(t0.url.replace("{z}/{x}/{y}", rv ? "4/8/5" : "4/4/6")).then(r => r.ok).catch(() => false) : false;
+    R.proto = rv ? "wxrv://" : "wx://";
     if(R.key !== key) return;
     root.dataset.radar = R.recolor ? "app" : "raw";
     const before = (R.map.getStyle().layers.find(l => l.type === "symbol") || {}).id, stamp = Date.now();
     set.frames.forEach((f, n) => {
       const id = "radar-" + stamp + "-" + n;
-      R.map.addSource(id, {type:"raster", tiles:[R.recolor ? "wx://" + f.url.slice(8) : f.url], tileSize:256, maxzoom:f.max || 10});
+      R.map.addSource(id, {type:"raster", tiles:[R.recolor ? R.proto + f.url.slice(8) : f.url], tileSize:256, maxzoom:f.max || 10});
       R.map.addLayer({id, type:"raster", source:id, paint:{"raster-opacity":0, "raster-opacity-transition":{duration:140}, "raster-fade-duration":0}}, before);
       R.ids.push(id);
     });
