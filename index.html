@@ -100,7 +100,7 @@ svg.ic .wet{stroke:var(--rain)} svg.ic .sun{stroke:var(--warm)} svg.ic .flake{st
 .alert .body{padding:0 14px 14px;font-size:14px;white-space:pre-line;color:var(--ink)}
 
 /* hourly */
-.hours{overflow-x:auto;margin:0 -20px;padding:0 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hours{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;margin:0 -20px;padding:0 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .hours::-webkit-scrollbar{display:none}
 .strip{position:relative;height:178px}
 .strip svg.curve{position:absolute;left:0;top:0;overflow:visible}
@@ -605,9 +605,10 @@ function renderForecast(){
       (amt >= 0.005 ? '<div class="pbar' + (snowy ? " snowy" : "") + '" style="height:' + Math.max(3, amt / pmax * 22).toFixed(0) + 'px"></div>' : "") +
       (pp != null && pp >= 20 ? '<div class="pp">' + pp + '%</div>' : "") + '</div>';
   });
+  const stripH = idx.some(i => (h.precipitation[i] || 0) >= 0.005 || h.precipitation_probability[i] >= 20) ? 178 : 132;
   const hourly = '<section class="sec"><div class="sec-head"><h2>Hour by hour</h2><span class="muted">Next 24 hours</span></div>' +
-    '<div class="hours"><div class="strip" style="width:' + idx.length * W + 'px;height:' + (idx.some(i => (h.precipitation[i] || 0) >= 0.005 || h.precipitation_probability[i] >= 20) ? 178 : 132) + 'px">' + marks +
-    '<svg class="curve" width="' + idx.length * W + '" height="178"><path d="' + path + '" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="2" stroke-linejoin="round"/></svg>' + cols + '</div></div></section>';
+    '<div class="hours"><div class="strip" style="width:' + idx.length * W + 'px;height:' + stripH + 'px">' + marks +
+    '<svg class="curve" width="' + idx.length * W + '" height="' + stripH + '"><path d="' + path + '" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="2" stroke-linejoin="round"/></svg>' + cols + '</div></div></section>';
 
   /* five days, with the model spread as a soft band behind each bar */
   const d = wx.daily, n5 = Math.min(5, d.time.length), M = S.models || [], ex = [];
