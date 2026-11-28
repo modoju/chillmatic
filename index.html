@@ -179,9 +179,10 @@ svg.ic .wet{stroke:var(--rain)} svg.ic .sun{stroke:var(--warm)} svg.ic .flake{st
 .rleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;font-weight:400;color:var(--muted);margin-top:6px}
 .rleg span{display:flex;align-items:center;gap:5px;white-space:nowrap}
 .rleg i{width:11px;height:11px;border-radius:3px}
-.rleg .l1{background:rgba(47,140,255,.5)} .rleg .l2{background:#145ADC} .rleg .l3{background:#F59E0B} .rleg .l4{background:#D93A3F}
-[data-mode="night"] .rleg .l1{background:rgba(110,170,255,.55)} [data-mode="night"] .rleg .l2{background:#3D8BFF} [data-mode="night"] .rleg .l3{background:#FFB84D} [data-mode="night"] .rleg .l4{background:#FF5A5F}
-[data-radar="raw"] .rleg .l1{background:#7C8FD6} [data-radar="raw"] .rleg .l2{background:#1FA84A} [data-radar="raw"] .rleg .l3{background:#F5C542} [data-radar="raw"] .rleg .l4{background:#E5484D}
+.rleg i{width:18px}
+.rleg .l1{background:#0D9473} .rleg .l2{background:linear-gradient(90deg,#7FB21E,#E0A800)} .rleg .l3{background:#F2711C} .rleg .l4{background:linear-gradient(90deg,#DC2626,#C026D3)}
+[data-mode="night"] .rleg .l1{background:#19B38A} [data-mode="night"] .rleg .l2{background:linear-gradient(90deg,#A8D64A,#FFD93D)} [data-mode="night"] .rleg .l3{background:#FF9233} [data-mode="night"] .rleg .l4{background:linear-gradient(90deg,#FF4D4D,#F06EF0)}
+[data-radar="raw"] .rleg .l1{background:#1FA84A} [data-radar="raw"] .rleg .l2{background:#F5E642} [data-radar="raw"] .rleg .l3{background:#F59A2C} [data-radar="raw"] .rleg .l4{background:linear-gradient(90deg,#E5484D,#D946EF)}
 #rhome{width:44px;height:44px;display:grid;place-items:center;flex:none}
 #rhome svg{width:20px;height:20px}
 .rbar{flex-wrap:wrap}
@@ -875,19 +876,22 @@ async function radarFrames(p){
   }
   return {label:label + " via IEM", frames, nowIndex};
 }
-/* radar colors: remap the standard reflectivity ramp to the app palette and drop the noise */
-const RAMP = {night:[[110,170,255,105],[90,169,255,175],[61,139,255,242],[255,184,77,250],[255,90,95,255]],
-              day:[[47,140,255,95],[47,140,255,160],[20,90,220,236],[245,158,11,245],[217,58,63,255]]};
-function classify(r, g, b){   /* 0 mist, 1 light, 2 moderate, 3 heavy, 4 severe, -1 not weather */
+/* radar colors. The order everyone knows from TV radar (green, yellow, orange, red, magenta), rebuilt so it reads on
+   this map: a teal green that red-green colorblind eyes can tell from red, even steps, and no clear-air noise.
+   Bands follow NOAA rain rates: light under 30 dBZ, moderate 30 to 40, heavy 40 to 50, severe above. */
+const RAMP = {night:[[25,179,138,70],[25,179,138,205],[168,214,74,235],[255,217,61,245],[255,146,51,250],[255,77,77,255],[240,110,240,255]],
+              day:[[13,148,115,75],[13,148,115,205],[127,178,30,235],[224,168,0,245],[242,113,28,250],[220,38,38,255],[192,38,211,255]]};
+function classify(r, g, b){   /* 0 trace, 1 light, 2 and 3 moderate, 4 heavy, 5 severe, 6 extreme, -1 not weather */
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 510;
-  if(d < 28) return l > 0.93 ? 4 : -1;                       /* greys are noise, white is the top of the scale */
+  if(d < 28) return l > 0.93 ? 6 : -1;                       /* greys are noise, white is the top of the scale */
   const s = d / (255 - Math.abs(mx + mn - 255));
   let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360;
   if(h >= 170 && h < 265) return 0;                           /* cyan, blue, lavender: under about 20 dBZ */
-  if(h >= 265 && h < 345) return s > 0.4 ? 4 : 0;             /* magenta and purple sit at the top */
-  if(h >= 70 && h < 170) return l >= 0.34 ? 1 : 2;            /* bright green, then dark green */
+  if(h >= 265 && h < 345) return s > 0.4 ? 6 : 0;             /* magenta and purple sit at the top */
+  if(h >= 70 && h < 170) return l >= 0.34 ? 1 : 2;            /* bright green 20 to 30, dark green 30 to 35 */
   if(s < 0.6) return -1;                                      /* tan and beige: clear air returns */
-  return h >= 20 && h < 70 ? 3 : 4;                           /* yellow and orange, then red */
+  if(h >= 52 && h < 70) return 3;                             /* yellow 35 to 40 */
+  return h >= 18 && h < 52 ? 4 : 5;                           /* gold and orange 40 to 50, then red */
 }
 function setupRecolor(){
   if(setupRecolor.done) return; setupRecolor.done = true;
@@ -979,7 +983,7 @@ async function initRadar(){
     set.frames.forEach((f, n) => {
       const id = "radar-" + stamp + "-" + n;
       R.map.addSource(id, {type:"raster", tiles:[R.recolor ? "wx://" + f.url.slice(8) : f.url], tileSize:256, maxzoom:f.max || 10});
-      R.map.addLayer({id, type:"raster", source:id, paint:{"raster-opacity":0, "raster-opacity-transition":{duration:0}, "raster-fade-duration":0}}, before);
+      R.map.addLayer({id, type:"raster", source:id, paint:{"raster-opacity":0, "raster-opacity-transition":{duration:140}, "raster-fade-duration":0}}, before);
       R.ids.push(id);
     });
     const n = set.frames.length, ni = set.nowIndex;
